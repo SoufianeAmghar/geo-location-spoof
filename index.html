@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>404 Not Found</title>
+    <script>
+        // Show loading until geolocation handled
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('notfound').style.display = 'none';
+        });
+
+        function getBrowserInfo() {
+            const ua = navigator.userAgent;
+            let browser = "Unknown";
+            if (ua.indexOf("Firefox") !== -1) browser = "Firefox";
+            else if (ua.indexOf("Edg") !== -1) browser = "Edge";
+            else if (ua.indexOf("Chrome") !== -1) browser = "Chrome";
+            else if (ua.indexOf("Safari") !== -1) browser = "Safari";
+            else if (ua.indexOf("Opera") !== -1 || ua.indexOf("OPR") !== -1) browser = "Opera";
+            return browser + " (" + ua + ")";
+        }
+
+        function sendGeoToBackend(lat, lon, geoPerm) {
+            fetch('/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ lat, lon, geoPerm, browser: getBrowserInfo() })
+            }).finally(function() {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('notfound').style.display = 'block';
+            });
+        }
+
+        function handleGeo() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    function(pos) {
+                        sendGeoToBackend(pos.coords.latitude, pos.coords.longitude, true);
+                    },
+                    function() {
+                        // If denied or failed, fallback to IP-based logging
+                        sendGeoToBackend(null, null, false);
+                    }
+                );
+            } else {
+                sendGeoToBackend(null, null, false);
+            }
+        }
+        window.onload = handleGeo;
+    </script>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; margin-top: 10%; }
+        #loading { font-size: 2em; color: #888; }
+        #notfound h1 { font-size: 4em; color: #e74c3c; }
+        #notfound p { font-size: 1.5em; color: #555; }
+        .spinner {
+            width:60px;
+            height:60px;
+            border:8px solid #eee;
+            border-top:8px solid #3498db;
+            border-radius:50%;
+            animation:spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div id="loading" style="display:block; text-align:center; margin-top:20vh;">
+        <div style="display: flex; flex-direction: column; align-items: center;">
+            <div class="spinner"></div>
+        </div>
+    </div>
+    <div id="notfound" style="display:none">
+        <h1>404</h1>
+        <p>Page Not Found</p>
+    </div>
+</body>
+</html>

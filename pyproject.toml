@@ -1,0 +1,14 @@
+[tool.poetry]
+name = "geo-leak"
+version = "0.1.0"
+description = "Simple 404 page with backend logging"
+authors = ["Your Name <your@email.com>"]
+
+[tool.poetry.dependencies]
+python = ">=3.9,<4.0"
+flask = "^3.0.0"
+requests = "^2.32.5"
+
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"
